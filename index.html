@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#111827">
+    <title>Northstar — Your next chapter starts here</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #172033;
+            --muted: #788196;
+            --line: #e7eaf0;
+            --purple: #6658e8;
+            --purple-dark: #5547d3;
+            --surface: #fff;
+            --canvas: #f5f6fa;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 28px;
+            display: grid;
+            place-items: center;
+            background: var(--canvas);
+            color: var(--ink);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        button, input, select, textarea { font: inherit; }
+        button { cursor: pointer; }
+
+        .shell {
+            width: min(1050px, 100%);
+            min-height: 680px;
+            display: grid;
+            grid-template-columns: 0.9fr 1.1fr;
+            overflow: hidden;
+            border: 1px solid #e9ebf1;
+            border-radius: 24px;
+            background: var(--surface);
+            box-shadow: 0 24px 80px rgb(34 42 70 / 11%);
+        }
+
+        .intro {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 42px;
+            overflow: hidden;
+            color: white;
+            background:
+                radial-gradient(ellipse at 10% 100%, rgb(111 96 255 / 54%), transparent 48%),
+                radial-gradient(ellipse at 95% 0%, rgb(52 181 205 / 35%), transparent 40%),
+                linear-gradient(145deg, #171d3a, #252b55 65%, #39377e);
+        }
+
+        .brand { display: flex; align-items: center; gap: 11px; font-size: 17px; font-weight: 720; letter-spacing: -.3px; }
+        .brand-mark {
+            width: 35px;
+            height: 35px;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgb(255 255 255 / 25%);
+            border-radius: 11px;
+            background: rgb(255 255 255 / 13%);
+            font-size: 17px;
+        }
+
+        .intro-copy { position: relative; z-index: 1; margin: 60px 0; }
+        .eyebrow { color: #b7c2ff; font-size: 11px; font-weight: 750; letter-spacing: 1.8px; text-transform: uppercase; }
+        .intro h1 { max-width: 380px; margin: 16px 0; font-size: clamp(36px, 4vw, 48px); line-height: 1.08; letter-spacing: -2px; }
+        .intro-copy p { max-width: 355px; margin: 0; color: #c4c9df; font-size: 15px; line-height: 1.75; }
+        .benefits { display: grid; gap: 17px; margin-top: 32px; }
+        .benefit { display: flex; align-items: center; gap: 11px; color: #e0e3f2; font-size: 13px; }
+        .check { width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: rgb(139 226 198 / 17%); color: #8be2c6; font-size: 12px; }
+        .intro-foot { color: #aeb5d0; font-size: 12px; }
+        .orb { position: absolute; width: 280px; height: 280px; right: -120px; bottom: 60px; border: 1px solid rgb(255 255 255 / 10%); border-radius: 50%; box-shadow: 0 0 0 35px rgb(255 255 255 / 3%), 0 0 0 70px rgb(255 255 255 / 2%); }
+
+        .content { padding: 43px 54px 34px; }
+        .mobile-brand { display: none; }
+        .form-heading { margin: 15px 0 25px; }
+        .form-heading h2 { margin: 0 0 8px; font-size: 27px; letter-spacing: -.8px; }
+        .form-heading p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+        .tabs { display: flex; gap: 5px; padding: 5px; border: 1px solid var(--line); border-radius: 12px; background: #f8f9fc; }
+        .tab {
+            flex: 1;
+            padding: 10px 8px;
+            border: 0;
+            border-radius: 8px;
+            background: transparent;
+            color: #737d91;
+            font-size: 12px;
+            font-weight: 650;
+            transition: background .2s, color .2s, box-shadow .2s;
+        }
+        .tab[aria-selected="true"] { background: white; color: var(--purple); box-shadow: 0 1px 5px rgb(24 34 58 / 12%); }
+
+        .form-panel { display: none; padding-top: 23px; }
+        .form-panel.active { display: block; }
+        .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 15px 13px; }
+        .field { min-width: 0; }
+        .field.full { grid-column: 1 / -1; }
+        label { display: block; margin-bottom: 7px; color: #394257; font-size: 11px; font-weight: 680; }
+        .optional { color: #9aa2b2; font-weight: 450; }
+        input, select, textarea {
+            width: 100%;
+            min-height: 42px;
+            padding: 10px 12px;
+            border: 1px solid #e2e6ee;
+            border-radius: 8px;
+            outline: none;
+            background: #fff;
+            color: var(--ink);
+            font-size: 12px;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        input::placeholder, textarea::placeholder { color: #a5adbb; }
+        input:focus, select:focus, textarea:focus { border-color: #8d83f1; box-shadow: 0 0 0 3px rgb(102 88 232 / 12%); }
+        textarea { min-height: 90px; resize: vertical; }
+        .input-with-icon { position: relative; }
+        .input-with-icon input { padding-right: 43px; }
+        .toggle-password { position: absolute; top: 50%; right: 8px; padding: 5px; transform: translateY(-50%); border: 0; background: transparent; color: #828ba0; font-size: 11px; }
+
+        .form-meta { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 16px 0; color: var(--muted); font-size: 11px; }
+        .terms { display: flex; align-items: flex-start; gap: 8px; line-height: 1.5; }
+        .terms input { width: 14px; min-height: 14px; height: 14px; margin: 1px 0 0; accent-color: var(--purple); }
+        a { color: var(--purple); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .primary {
+            width: 100%;
+            min-height: 44px;
+            border: 0;
+            border-radius: 9px;
+            background: var(--purple);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+            transition: background .2s, transform .2s;
+        }
+        .primary:hover { transform: translateY(-1px); background: var(--purple-dark); }
+        .notice { display: none; margin-top: 12px; padding: 10px 12px; border: 1px solid #d9e7ff; border-radius: 8px; background: #f3f7ff; color: #46577d; font-size: 11px; line-height: 1.5; }
+        .notice.show { display: block; }
+        .form-foot { margin-top: 17px; color: #858da0; font-size: 10px; line-height: 1.6; text-align: center; }
+
+        @media (max-width: 800px) {
+            body { padding: 16px; }
+            .shell { max-width: 560px; min-height: unset; grid-template-columns: 1fr; }
+            .intro { display: none; }
+            .content { padding: 28px clamp(20px, 7vw, 54px) 25px; }
+            .mobile-brand { display: flex; gap: 9px; align-items: center; color: #252c48; font-size: 14px; font-weight: 720; }
+            .mobile-brand .brand-mark { width: 30px; height: 30px; color: white; background: #6658e8; }
+            .form-heading { margin-top: 27px; }
+        }
+        @media (max-width: 430px) {
+            body { padding: 0; background: white; }
+            .shell { border: 0; border-radius: 0; box-shadow: none; }
+            .content { padding: 23px 20px; }
+            .fields { grid-template-columns: 1fr; gap: 13px; }
+            .field.full { grid-column: auto; }
+            .form-heading h2 { font-size: 25px; }
+        }
+    </style>
+</head>
+<body>
+    <main class="shell">
+        <aside class="intro" aria-label="About Northstar">
+            <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span> northstar</div>
+            <div class="intro-copy">
+                <div class="eyebrow">A better way to begin</div>
+                <h1>Your next chapter starts here.</h1>
+                <p>Create your account and bring your plans, people, and progress together in one place.</p>
+                <div class="benefits">
+                    <div class="benefit"><span class="check" aria-hidden="true">✓</span> A workspace shaped around you</div>
+                    <div class="benefit"><span class="check" aria-hidden="true">✓</span> Your information stays yours</div>
+                    <div class="benefit"><span class="check" aria-hidden="true">✓</span> Get started in just a few minutes</div>
+                </div>
+            </div>
+            <div class="intro-foot">Thoughtful tools for your next big thing.</div>
+            <div class="orb" aria-hidden="true"></div>
+        </aside>
+
+        <section class="content" aria-label="Account and contact forms">
+            <div class="mobile-brand"><span class="brand-mark" aria-hidden="true">✦</span> northstar</div>
+            <div class="form-heading">
+                <h2 id="heading-title">Create your account</h2>
+                <p id="heading-description">Join Northstar and get your workspace ready.</p>
+            </div>
+
+            <div class="tabs" role="tablist" aria-label="Choose a form">
+                <button class="tab" id="tab-register" type="button" role="tab" aria-selected="true" aria-controls="panel-register">Create account</button>
+                <button class="tab" id="tab-login" type="button" role="tab" aria-selected="false" aria-controls="panel-login">Sign in</button>
+                <button class="tab" id="tab-contact" type="button" role="tab" aria-selected="false" aria-controls="panel-contact">Contact us</button>
+            </div>
+
+            <section class="form-panel active" id="panel-register" role="tabpanel" aria-labelledby="tab-register">
+                <form data-form="register">
+                    <div class="fields">
+                        <div class="field">
+                            <label for="full-name">Full name</label>
+                            <input id="full-name" name="full_name" autocomplete="name" placeholder="e.g. Alex Morgan" required>
+                        </div>
+                        <div class="field">
+                            <label for="register-email">Work email</label>
+                            <input id="register-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+                        </div>
+                        <div class="field">
+                            <label for="phone">Phone <span class="optional">(optional)</span></label>
+                            <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+1 (555) 000-0000">
+                        </div>
+                        <div class="field">
+                            <label for="company">Company <span class="optional">(optional)</span></label>
+                            <input id="company" name="company" autocomplete="organization" placeholder="Your organization">
+                        </div>
+                        <div class="field">
+                            <label for="job-title">Job title <span class="optional">(optional)</span></label>
+                            <input id="job-title" name="job_title" autocomplete="organization-title" placeholder="e.g. Product designer">
+                        </div>
+                        <div class="field">
+                            <label for="team-size">Team size</label>
+                            <select id="team-size" name="team_size" required>
+                                <option value="" disabled selected>Select team size</option>
+                                <option value="just-me">Just me</option>
+                                <option value="2-10">2–10</option>
+                                <option value="11-50">11–50</option>
+                                <option value="51-200">51–200</option>
+                                <option value="201-plus">201+</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="register-password">Password</label>
+                            <div class="input-with-icon">
+                                <input id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+                                <button class="toggle-password" type="button" aria-label="Show password" aria-controls="register-password">Show</button>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="confirm-password">Confirm password</label>
+                            <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" placeholder="Enter your password again" required>
+                        </div>
+                        <div class="field full">
+                            <label class="terms"><input type="checkbox" name="terms_accepted" value="true" required><span>I agree to the <a href="#terms">Terms of Service</a> and <a href="#privacy">Privacy Policy</a>.</span></label>
+                        </div>
+                    </div>
+                    <button class="primary" type="submit">Create your account</button>
+                    <div class="notice" role="status" aria-live="polite"></div>
+                    <div class="form-foot">Your details are ready to connect to Supabase Auth and your profile table.</div>
+                </form>
+            </section>
+
+            <section class="form-panel" id="panel-login" role="tabpanel" aria-labelledby="tab-login" hidden>
+                <form data-form="login">
+                    <div class="fields">
+                        <div class="field full">
+                            <label for="login-email">Email address</label>
+                            <input id="login-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+                        </div>
+                        <div class="field full">
+                            <label for="login-password">Password</label>
+                            <div class="input-with-icon">
+                                <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                                <button class="toggle-password" type="button" aria-label="Show password" aria-controls="login-password">Show</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-meta"><label class="terms"><input type="checkbox" name="remember_me" value="true"><span>Remember me</span></label><a href="#reset-password">Forgot password?</a></div>
+                    <button class="primary" type="submit">Sign in</button>
+                    <div class="notice" role="status" aria-live="polite"></div>
+                    <div class="form-foot">Sign-in will be handled securely by Supabase Auth when connected.</div>
+                </form>
+            </section>
+
+            <section class="form-panel" id="panel-contact" role="tabpanel" aria-labelledby="tab-contact" hidden>
+                <form data-form="contact">
+                    <div class="fields">
+                        <div class="field">
+                            <label for="contact-name">Your name</label>
+                            <input id="contact-name" name="name" autocomplete="name" placeholder="e.g. Alex Morgan" required>
+                        </div>
+                        <div class="field">
+                            <label for="contact-email">Email address</label>
+                            <input id="contact-email" name="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+                        </div>
+                        <div class="field">
+                            <label for="contact-company">Company <span class="optional">(optional)</span></label>
+                            <input id="contact-company" name="company" autocomplete="organization" placeholder="Your organization">
+                        </div>
+                        <div class="field">
+                            <label for="contact-topic">Topic</label>
+                            <select id="contact-topic" name="topic" required>
+                                <option value="" disabled selected>Choose a topic</option>
+                                <option value="general">General question</option>
+                                <option value="support">Product support</option>
+                                <option value="sales">Sales and pricing</option>
+                                <option value="partnership">Partnership</option>
+                                <option value="other">Something else</option>
+                            </select>
+                        </div>
+                        <div class="field full">
+                            <label for="contact-subject">Subject</label>
+                            <input id="contact-subject" name="subject" placeholder="What can we help with?" required>
+                        </div>
+                        <div class="field full">
+                            <label for="contact-message">Message</label>
+                            <textarea id="contact-message" name="message" minlength="10" placeholder="Tell us a little more..." required></textarea>
+                        </div>
+                    </div>
+                    <div class="form-meta"><label class="terms"><input type="checkbox" name="contact_consent" value="true" required><span>It's okay to contact me about this request.</span></label></div>
+                    <button class="primary" type="submit">Send message</button>
+                    <div class="notice" role="status" aria-live="polite"></div>
+                    <div class="form-foot">Messages can be stored in a Supabase table once your project is connected.</div>
+                </form>
+            </section>
+        </section>
+    </main>
+
+    <script>
+        const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+        const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
+        const headingTitle = document.querySelector('#heading-title');
+        const headingDescription = document.querySelector('#heading-description');
+        const headings = {
+            register: ['Create your account', 'Join Northstar and get your workspace ready.'],
+            login: ['Welcome back', 'Sign in to pick up right where you left off.'],
+            contact: ['Let’s talk', 'Send us a note and our team will be in touch.']
+        };
+
+        function activateTab(tab, moveFocus) {
+            const selectedPanel = tab.getAttribute('aria-controls');
+            tabs.forEach((item) => {
+                const isSelected = item === tab;
+                item.setAttribute('aria-selected', String(isSelected));
+                item.tabIndex = isSelected ? 0 : -1;
+            });
+            panels.forEach((panel) => {
+                const isSelected = panel.id === selectedPanel;
+                panel.hidden = !isSelected;
+                panel.classList.toggle('active', isSelected);
+            });
+            const mode = selectedPanel.replace('panel-', '');
+            [headingTitle.textContent, headingDescription.textContent] = headings[mode];
+            document.querySelectorAll('.notice').forEach((notice) => notice.classList.remove('show'));
+            if (moveFocus) tab.focus();
+        }
+
+        tabs.forEach((tab, index) => {
+            tab.addEventListener('click', () => activateTab(tab, false));
+            tab.addEventListener('keydown', (event) => {
+                if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+                    event.preventDefault();
+                    const direction = event.key === 'ArrowRight' ? 1 : -1;
+                    activateTab(tabs[(index + direction + tabs.length) % tabs.length], true);
+                }
+            });
+        });
+
+        document.querySelectorAll('.toggle-password').forEach((button) => {
+            button.addEventListener('click', () => {
+                const input = document.getElementById(button.getAttribute('aria-controls'));
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                button.textContent = show ? 'Hide' : 'Show';
+                button.setAttribute('aria-label', `${show ? 'Hide' : 'Show'} password`);
+            });
+        });
+
+        document.querySelectorAll('form').forEach((form) => {
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                if (form.dataset.form === 'register') {
+                    const password = form.elements.password.value;
+                    const confirmation = form.elements.confirm_password.value;
+                    if (password !== confirmation) {
+                        form.elements.confirm_password.setCustomValidity('Passwords do not match.');
+                        form.elements.confirm_password.reportValidity();
+                        form.elements.confirm_password.addEventListener('input', () => {
+                            form.elements.confirm_password.setCustomValidity('');
+                        }, { once: true });
+                        return;
+                    }
+                }
+                const notice = form.querySelector('.notice');
+                notice.textContent = 'Form validated. Connect your Supabase project to securely save or authenticate this information.';
+                notice.classList.add('show');
+            });
+        });
+    </script>
+</body>
+</html>
